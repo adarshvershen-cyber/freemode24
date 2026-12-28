@@ -184,7 +184,7 @@ th{color:var(--soft);font-weight:600}
 <nav id="nav" hidden><button data-go="home">Clock</button><button data-go="tasks">Tasks</button><button data-go="leave">Leave</button></nav>
 <script>
 // Paste your Google Apps Script web app URL here
-const API = 'https://script.google.com/macros/s/AKfycbyikxuUOSPDiKOye7Z4KcUKSdx018-NiTBjPveiGwlgeGRunnCHV_BtzRhRMCpE0eAq/exec';
+const API = 'https://script.google.com/macros/s/AKfycbx9dWET1NBJe2YpcJ6J0hUHJB97OBylrrPjKwuKxNrXhusOpO3sEi4aug0sfVsEKg-s/exec';
 
 const $ = x => document.getElementById(x);
 const ALLOWED = {out:['Clock In'], in:['Break In','Food Break','Clock Out'], break:['Break Out'], food:['Food Break Out']};
@@ -647,6 +647,29 @@ function download(){
   link.download = 'attendance-' + new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'}) + '.csv';
   link.click();
 }
+})();
+</script>
+<script>
+(() => {
+// keeps the login after a refresh, until Log out or the tab is closed
+const KEY = 'fm-login';
+const send = window.call;
+window.call = async (data, done) => {
+  const ok = await send(data, done);
+  if (ok) try { sessionStorage.setItem(KEY, JSON.stringify({id:$('id').value, pin:$('pin').value, boss:asBoss})); } catch (e) {}
+  return ok;
+};
+$('logout').addEventListener('click', () => { try { sessionStorage.removeItem(KEY); } catch (e) {} });
+try {
+  const saved = JSON.parse(sessionStorage.getItem(KEY));
+  if (saved) {
+    pick(saved.boss, false);
+    $('id').value = saved.id; $('pin').value = saved.pin;
+    $('auth').hidden = true;
+    window.call({type:'status'}, 'Welcome back').then(ok => { if (!ok) $('auth').hidden = false; });
+    $('msg').textContent = 'Opening your dashboard…';
+  }
+} catch (e) {}
 })();
 </script>
 </body>
